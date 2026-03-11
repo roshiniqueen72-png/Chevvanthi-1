@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chevvanthi Dress Collection</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+<h1>🌸 Chevvanthi Dress Collection</h1>
+<p>Beautiful Dresses for Every Girl</p>
+</header>
+
+<section class="products">
+
+<div class="flip-card">
+<div class="flip-card-inner">
+<div class="flip-card-front">
+<img src="https://images.unsplash.com/photo-1520975916090-3105956dac38" alt="Dress">
+<h3>Floral Party Dress</h3>
+</div>
+
+<div class="flip-card-back">
+<h3>Floral Party Dress</h3>
+<p>Price: ₹1,499</p>
+<button onclick="buyDress('Floral Party Dress')">Buy Now</button>
+</div>
+</div>
+</div>
+
+<div class="flip-card">
+<div class="flip-card-inner">
+<div class="flip-card-front">
+<img src="https://images.unsplash.com/photo-1509631179647-0177331693ae" alt="Dress">
+<h3>Traditional Lehenga</h3>
+</div>
+
+<div class="flip-card-back">
+<h3>Traditional Lehenga</h3>
+<p>Price: ₹3,299</p>
+<button onclick="buyDress('Traditional Lehenga')">Buy Now</button>
+</div>
+</div>
+</div>
+
+<div class="flip-card">
+<div class="flip-card-inner">
+<div class="flip-card-front">
+<img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d" alt="Dress">
+<h3>Casual Summer Dress</h3>
+</div>
+
+<div class="flip-card-back">
+<h3>Casual Summer Dress</h3>
+<p>Price: ₹999</p>
+<button onclick="buyDress('Casual Summer Dress')">Buy Now</button>
+</div>
+</div>
+</div>
+
+</section>
+
+<footer>
+<p>© 2026 Chevvanthi Dress Collection</p>
+</footer>
+
+<script src="script.js"></script>body{
+font-family: Arial;
+margin:0;
+background:#fff0f5;
+text-align:center;
+}
+
+header{
+background:#e91e63;
+color:white;
+padding:20px;
+}
+
+.products{
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+gap:30px;
+padding:40px;
+}
+
+.flip-card{
+background:transparent;
+width:250px;
+height:320px;
+perspective:1000px;
+}
+
+.flip-card-inner{
+position:relative;
+width:100%;
+height:100%;
+text-align:center;
+transition: transform 0.7s;
+transform-style:preserve-3d;
+}
+
+.flip-card:hover .flip-card-inner{
+transform: rotateY(180deg);
+}
+
+.flip-card-front, .flip-card-back{
+position:absolute;
+width:100%;
+height:100%;
+backface-visibility:hidden;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+.flip-card-front{
+background:white;
+}
+
+.flip-card-front img{
+width:100%;
+height:220px;
+object-fit:cover;
+border-radius:10px 10px 0 0;
+}
+
+.flip-card-front h3{
+padding:10px;
+}
+
+.flip-card-back{
+background:#e91e63;
+color:white;
+transform: rotateY(180deg);
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+button{
+background:white;
+color:#e91e63;
+border:none;
+padding:10px 20px;
+cursor:pointer;
+border-radius:5px;
+font-weight:bold;
+}
+
+button:hover{
+background:#ffc0cb;
+}
+
+footer{
+background:#333;
+color:white;
+padding:10px;
+}
+const express = require("express")
+const mongoose = require("mongoose")
+const multer = require("multer")
+const Razorpay = require("razorpay")
+const cors = require("cors")
+
+const app = express()
+
+app.use(express.json())
+app.use(cors())
+app.use("/uploads", express.static("uploads"))
+
+mongoose.connect("mongodb://127.0.0.1:27017/chevvanthi")
+
+const Product = mongoose.model("Product",{
+name:String,
+price:Number,
+size:String,
+color:String,
+image:String
+})
+
+const storage = multer.diskStorage({
+destination:"uploads/",
+filename:(req,file,cb)=>{
+cb(null,Date.now()+file.originalname)
+}
+})
+
+const upload = multer({storage})
+
+/* Upload Dress */
+
+app.post("/add-product", upload.single("image"), async(req,res)=>{
+
+const product = new Product({
+name:req.body.name,
+price:req.body.price,
+size:req.body.size,
+color:req.body.color,
+image:req.file.filename
+})
+
+await product.save()
+
+res.send("Product Added")
+
+})
+
+/* Get Products */
+
+app.get("/products", async(req,res)=>{
+const data = await Product.find()
+res.json(data)
+})
+
+/* Razorpay Payment */
+
+const razorpay = new Razorpay({
+key_id:"YOUR_KEY_ID",
+key_secret:"YOUR_SECRET"
+})
+
+app.post("/create-order", async(req,res)=>{
+
+const options = {
+amount:req.body.amount*100,
+currency:"INR"
+}
+
+const order = await razorpay.orders.create(options)
+
+res.json(order)
+
+})
+
+app.listen(5000,()=>{
+console.log("Server running on 5000")
+})
+
+</body>
+</html>
